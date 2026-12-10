@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旅遊與款待科 · 答題診斷系統</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#23201c;--mut:#6d665d;--line:#e2dccf;--acc:#0f6b5c;--accbg:#e3f1ee;--warn:#a4481b;--warnbg:#fbece3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171613;--card:#211f1b;--ink:#ece7de;--mut:#a39b8e;--line:#35322b;--acc:#58c4af;--accbg:#173029;--warn:#f0a67e;--warnbg:#38251a}}
+:root[data-theme="dark"]{--bg:#171613;--card:#211f1b;--ink:#ece7de;--mut:#a39b8e;--line:#35322b;--acc:#58c4af;--accbg:#173029;--warn:#f0a67e;--warnbg:#38251a}
+html{color-scheme:light dark;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.4rem;margin:.1em 0}
+.sub{color:var(--mut);margin:0 0 16px;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1.02rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 i{font-style:normal;background:var(--acc);color:var(--bg);width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:.82rem}
+.tabs,.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tabs{margin:10px 0}
+button{font:inherit;cursor:pointer}
+.tabs button{padding:6px 12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600;font-size:.92rem}
+.tabs button[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.chips button{padding:7px 13px;min-height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font-size:.9rem}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+input[type=search],input[type=password],input[type=text],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:180px;resize:vertical}
+.api-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.key-wrap{display:flex;gap:6px;flex:1 1 280px;align-items:center}
+.key-wrap input{flex:1;min-width:0}
+.api-row select{width:auto;flex:0 1 auto;cursor:pointer}
+.btn.sm{padding:9px 12px;font-size:.88rem;white-space:nowrap}
+.btn.warn{border-color:var(--warn);color:var(--warn)}
+.api-note{margin:8px 0 0;font-size:.82rem}
+.api-note code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.kb{background:var(--accbg);border-radius:10px;padding:10px 14px;font-size:.92rem;margin-top:12px}
+.kb b{color:var(--acc)}
+label.l{display:flex;justify-content:space-between;font-weight:600;margin:14px 0 5px;font-size:.93rem}
+label.l span{font-weight:400;color:var(--mut);font-size:.82rem}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;font-size:.92rem}
+.drop.on,.drop:hover{border-color:var(--acc);background:var(--accbg)}
+.drop input{display:none}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.files span{display:flex;align-items:center;gap:6px;font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 4px 3px 9px}
+.files button{border:0;background:none;color:var(--warn);font-size:1rem;padding:0 6px}
+.bar{position:sticky;bottom:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);padding:12px 0 2px;margin-top:10px;border-top:1px solid var(--line)}
+.btn{padding:11px 22px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);font-weight:700}
+.btn.sec{background:transparent;color:var(--acc);font-weight:600;padding:9px 14px}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:.84rem;color:var(--mut)}
+.err{color:var(--warn)}
+#out h3{font-size:1.04rem;color:var(--acc);margin:1.3em 0 .4em;padding-bottom:4px;border-bottom:1px solid var(--line)}
+#out h3:first-child{margin-top:0}
+#out ul{padding-left:1.2em;margin:.3em 0}
+#out p{margin:.5em 0}
+#out .tag{background:var(--warnbg);color:var(--warn);border-radius:5px;padding:0 6px;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.2}}
+.m7{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px;font-size:.86rem}
+.m7 div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.m7 b{color:var(--warn)}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>旅遊與款待科 · 答題診斷系統</h1>
+<p class="sub">三步完成：揀課題 → 輸入答案 → 睇診斷。按「七大常犯錯誤」指出問題及改善方法，<b>不評分、不給等級</b>。</p>
+
+<div class="card">
+<h2><i>⚙</i>Gemini API 設定</h2>
+<div class="api-row">
+<div class="key-wrap">
+<input type="password" id="apiKey" placeholder="輸入 Google Gemini API Key" autocomplete="off" spellcheck="false" aria-label="Google Gemini API Key">
+<button type="button" class="btn sec sm" id="toggleKey" aria-label="顯示或隱藏 API Key">顯示</button>
+</div>
+<select id="model" aria-label="選擇 Gemini 模型">
+<option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen（最新主力・推薦）</option>
+<option value="gemini-3.8-flash">Gemini 3.8 Flash（快速穩定）</option>
+<option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite（極速輕量）</option>
+</select>
+<button type="button" class="btn sec sm warn" id="clearKey">清除 Key</button>
+</div>
+<p class="note api-note" id="apiNote">API Key 與模型選擇會自動儲存於本機瀏覽器 <code>localStorage</code>，直接由前端呼叫 Google Gemini API。</p>
+</div>
+
+<div class="card">
+<h2><i>1</i>選擇課題</h2>
+<input type="search" id="s" placeholder="🔍 搜尋課題，例如：赫曼、承載力、顧客流程……">
+<div class="tabs" id="tabs"></div>
+<div class="chips" id="chips"></div>
+<div class="kb" id="kb"></div>
+</div>
+
+<div class="card">
+<h2><i>2</i>輸入題目與學生答案</h2>
+<label class="l" for="q">題目 <span>建議填寫，審題核對更準確</span></label>
+<textarea id="q" style="min-height:70px" placeholder="貼上題目……"></textarea>
+<label class="l" for="a">學生答案 <span id="cnt">0 字</span></label>
+<textarea id="a" placeholder="貼上學生答案……"></textarea>
+<label class="l">或上載手寫課業相片／文字檔 <span>.jpg .png .txt .md，可拖放</span></label>
+<label class="drop" id="dz">📎 點擊選擇檔案，或把相片拖放到這裡<input type="file" id="f" accept="image/*,.txt,.md" multiple></label>
+<div class="files" id="fl"></div>
+<div class="bar">
+<button class="btn" id="go">開始診斷</button>
+<button class="btn sec" id="pr">複製提示詞（用其他 AI）</button>
+<button class="btn sec" id="demo">載入示範</button>
+<button class="btn sec" id="clr">清除</button>
+<span class="note" id="st"></span>
+</div>
+</div>
+
+<div class="card" id="pc" hidden><h2>📋 提示詞（貼到任何 AI 工具）</h2><p class="note">已嘗試自動複製。請貼到 Claude、ChatGPT、Gemini 等；若有手寫相片，請在該工具另外上載。</p><textarea id="pt" readonly style="min-height:140px"></textarea><div class="bar"><button class="btn sec" id="pc2">再複製</button></div></div>
+
+<div class="card" id="res" hidden>
+<h2><i>3</i>診斷報告</h2>
+<div id="out"></div>
+<div class="bar"><button class="btn sec" id="cp">複製報告</button><button class="btn sec" id="nw">診斷下一份</button></div>
+</div>
+
+<div class="card"><details><summary>七大常犯錯誤速查</summary>
+<div class="m7">
+<div><b>欠記性</b><br>概念混淆、張冠李戴</div><div><b>欠準確</b><br>定義不清、循環論證</div>
+<div><b>欠具體</b><br>例子空泛，欠個案細節</div><div><b>欠可行</b><br>建議脫離現實或權責不符</div>
+<div><b>欠成效</b><br>欠因果推論與預期效果</div><div><b>欠針對</b><br>萬用建議，未扣緊對象</div>
+<div><b>欠多元</b><br>不同論點重複同一類例子</div></div></details></div>
+<p class="note">AI 診斷只供教學參考，教師可按課本與考評局準則作最後判斷。</p>
+</div>
+
+<script>
+const D=[
+["旅客與動機",[
+["旅客行為守則","UNWTO守則：對其他文化存開放態度｜尊重文化資源｜促進當地經濟社會發展（公平交易）｜尊重人權｜保護自然環境｜儘量了解目的地｜熟悉法例。易錯：政府措施萬用，未說明如何確保旅客遵守（欠成效）。"],
+["蒲樂旅客分類","保守型：舒適安全、熟悉、連鎖／套裝。探奇型：接觸獨特文化、基本服務和住宿、探索嶄新刺激景點、自由探索。中庸型介乎兩者。易錯：與高恆分類互換。"],
+["高恆旅客分類","漫遊式：主動脫離環境泡泡、重體驗冒險多於舒適。旅行團群體：樂於置身環境泡泡、重舒適安全。常與酒店經營模式（獨立經營 vs 管理合約）合問。易錯：與蒲樂術語混用。"],
+["赫曼旅遊動機","九大動機：好奇心、快樂、宗教信仰及精神審美、運動、尊重、健康、專業及公商務、親友交往、尋根。紅線：「文化旅遊／保健旅遊／閒暇式旅遊」是旅遊形式，不是動機（欠記性）。公式：動機名稱＋準確定義（忌循環論證，如好奇心＝求知慾、增廣見聞、探索未知）＋個案具體活動／景點＋推論如何滿足動機。若學生用非標準名稱（如「自我需求」），須指出並引導轉為標準動機（如「尊重」）。"],
+["馬斯勞需求層次","生理、安全、社交、尊重、自我實現。易錯：生理與安全混淆；例子未扣緊個案；欠成效推論。"],
+["丹因推拉理論","推動因素（旅客內在：發展自我、探索新體驗、自尊提升、身心健康）須與拉動因素（目的地特質）配對並解釋。易錯：推拉倒置；拉動因素空泛。"]]],
+["旅遊業發展",[
+["旅遊業整合模式","外在因素：政治、經濟、社會文化、環境、科技。易錯：定義不準；影響欠個案具體政策／數據；未說明正面或負面。"],
+["旅遊產品特性","無形性、差異性、互補性、生產與消費不可分離性、不可保存性、所有權不可轉移。易錯：與景點特性／Parasuraman特點混淆；欠多元（全部都建議設計紀念品，不可保存性宜配彈性訂價／閒日優惠）。"],
+["巴特勒生命週期","探索、參與、發展、鞏固、停滯、衰退／復甦。停滯：人次最高點、超出承載力、居民敵對、形象大眾化、產品陳舊。易錯：把停滯人次最高點誤作鞏固階段。"],
+["承載力","空間、環境、心理、經濟、社會文化。易錯：只寫「人太多」；定義不準；建議不具體。"],
+["政府角色和功能","規劃及促進、管制及監察、推廣及支援、研究及評估、專業培訓。易錯：混淆政府／旅發局／旅行社權責，建議不可行（如旅發局自建場館，應協調現有場地）。"],
+["旅遊業的影響","經濟（就業、乘數效應、物價）、環境（生物性／非生物性污染）、社會文化（基建負擔、疾病傳播、文化推廣、國際形象）。易錯：影響類別放錯；欠個案例子。"],
+["會議、獎勵、商務及展覽（MICE）","會議、獎勵旅遊、商務、展覽。常配整合模式及目標市場（高增值、商務兼休閒）。易錯：忽略MICE客群特點。"]]],
+["酒店",[
+["酒店評級系統","HKTB指標：地點、設施、職員與客房比例、實質房租、商務組合。易錯：只描述酒店，未連繫目標市場；指標名稱記錯。"],
+["計價方式","房價因素：季節節慶及活動、房間級別、顧客類別、租住時間、計價方式（歐式EP／美式AP）。每因素要有兩個對比例子。"],
+["酒店經營模式","獨立擁有及經營 vs 管理合約。管理合約好處：品牌知名度、標準化服務、專業營運知識、成本效益。易錯：好處與旅客類別未連繫。"],
+["酒店顧客流程","抵埗前｜抵埗｜入住｜離開。易錯：措施放錯階段；萬用措施未針對客群（運動員、銀髮族、寵物、宗教、無障礙）；欠成效。"]]],
+["餐飲",[
+["餐單規劃的考慮因素","顧客有關：特別要求（宗教／過敏）、客群文化背景與口味；市場有關：市場推廣、使用語言等。易錯：因素歸類錯誤；欠清真等具體例。"],
+["餐廳的環境氣氛","餐廳主題、裝修風格、員工制服、餐桌擺設、感官元素（視覺、聽覺）。易錯：因素與例子不配；欠個案細節。"],
+["食物安全及個人衛生","處理工序：選購、收貨、貯存、解凍、烹煮、端送。易錯：步驟混淆；措施欠具體溫度／時間（如-18°C、中心75°C）。"]]],
+["景點與產品",[
+["景點在旅遊業所起的作用","發展成完整旅遊目的地、地標與品牌建立、促進基建及旅遊套票、帶動經濟振興地區、吸引旅客。易錯：與景點特性混淆。"],
+["景點特性","高品質、真實性、獨特性、吸引力、活動選擇、可達度。易錯：與產品特性混淆；欠景點具體設施名稱。"],
+["提升整體吸引力及遊客體驗","場地及營運規劃、維修保養、安全與保安、門票分銷、應急方案。易錯：建議空泛，欠主題公園具體例子。"],
+["Kotler及Swarbrooke產品三層次","核心產品、有形（實際）產品、延伸產品。易錯：核心與延伸混淆；核心利益未扣緊旅客類別。"]]],
+["服務質素",[
+["Parasuraman優質顧客服務指標","可靠性、可信性、有形性、關懷性、反應性。易錯：與產品特性、景點特性混淆。"],
+["服務金三角","公司、員工、顧客三方：公司↔顧客、公司↔員工、員工↔顧客。易錯：未分清方向（公司對顧客 vs 顧客對公司）。"],
+["忠誠度","對公司好處：增加重覆購買、降低行銷成本、搜集數據；對顧客好處：經濟回饋、專屬禮遇。易錯：好處空泛，欠OTA／航空等具體例。"],
+["Parasuraman服務品質差距模式","認識差距、服務設計及標準差距、服務表現差距、溝通差距（及顧客期望與認知差距）。易錯：差距與成因脫節。"],
+["溝通技巧","非口頭：面部表情、眼神、手勢、姿勢、距離。易錯：只列技巧，未針對對象（銀髮族、殘障運動員）。"]]],
+["可持續與趨勢",[
+["可持續發展旅遊業","三大支柱、十二目標：自然完整性、生物多樣性、有效運用資源、環境清潔、社會公平性、旅遊體驗、地區管理、地區福祉、文化獨特性、經濟可行性、地區性繁榮、僱員質素。易錯：目標名稱張冠李戴；目標與個案不配。"],
+["全球化","文化同質化：強國文化輸出、本土文化受威脅、示範效應、目的地趨同、遊客失去興趣。易錯：欠IP等具體例。"],
+["社會文化方面趨勢","Y世代 vs 嬰兒潮：科技素養、旅遊動機、價格敏感度、社交媒體影響。易錯：只列差異，未解釋與OTA等的關係。"]]]
+];
+const $=id=>document.getElementById(id);
+let g=0,cur=D[0][1][3],files=[],last="";
+const LS_KEY="ths_diag_gemini_api_key",LS_MODEL="ths_diag_gemini_model";
+const DEFAULT_MODEL="gemini-4-hydrogen";
+const ALLOWED_MODELS=new Set(["gemini-4-hydrogen","gemini-3.8-flash","gemini-3.5-flash-lite"]);
+function initApiSettings(){
+  try{
+    const savedKey=localStorage.getItem(LS_KEY)||"";
+    const savedModel=localStorage.getItem(LS_MODEL)||"";
+    if(savedKey){
+      $("apiKey").value=savedKey;
+      $("apiNote").textContent="已從本機瀏覽器載入 API Key。";
+    }
+    if(ALLOWED_MODELS.has(savedModel)){
+      $("model").value=savedModel;
+    }else{
+      $("model").value=DEFAULT_MODEL;
+      if(savedModel)localStorage.setItem(LS_MODEL,DEFAULT_MODEL);
+    }
+  }catch(e){}
+  $("apiKey").oninput=()=>{
+    const v=$("apiKey").value.trim();
+    try{
+      if(v)localStorage.setItem(LS_KEY,v);
+      else localStorage.removeItem(LS_KEY);
+      $("apiNote").textContent=v?"API Key 已自動儲存於本機瀏覽器。":"已移除本機儲存的 API Key。";
+    }catch(e){}
+  };
+  $("model").onchange=()=>{
+    try{localStorage.setItem(LS_MODEL,$("model").value)}catch(e){}
+  };
+  $("toggleKey").onclick=()=>{
+    const inp=$("apiKey");
+    const showKey=inp.type==="password";
+    inp.type=showKey?"text":"password";
+    $("toggleKey").textContent=showKey?"隱藏":"顯示";
+  };
+  $("clearKey").onclick=()=>{
+    $("apiKey").value="";
+    $("apiKey").type="password";
+    $("toggleKey").textContent="顯示";
+    try{localStorage.removeItem(LS_KEY)}catch(e){}
+    $("apiNote").textContent="已清除本機儲存的 API Key。";
+    $("apiKey").focus();
+  };
+}
+initApiSettings();
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function drawKb(){$("kb").innerHTML="<b>"+esc(cur[0])+"</b>　"+esc(cur[1])}
+function draw(){
+  const q=$("s").value.trim();
+  $("tabs").innerHTML="";$("chips").innerHTML="";
+  if(!q)D.forEach((d,i)=>{const b=document.createElement("button");b.textContent=d[0];b.setAttribute("aria-pressed",i===g);b.onclick=()=>{g=i;draw()};$("tabs").appendChild(b)});
+  const list=q?D.flatMap(d=>d[1]).filter(t=>(t[0]+t[1]).includes(q)):D[g][1];
+  list.forEach(t=>{const b=document.createElement("button");b.textContent=t[0];b.setAttribute("aria-pressed",t===cur);b.onclick=()=>{cur=t;draw()};$("chips").appendChild(b)});
+  if(!list.length)$("chips").innerHTML='<span class="note">找不到相關課題</span>';
+  drawKb();
+}
+draw();
+$("s").oninput=draw;
+$("a").oninput=()=>{$("cnt").textContent=$("a").value.length+" 字"};
+
+function drawFiles(){$("fl").innerHTML="";files.forEach((f,i)=>{const s=document.createElement("span");s.textContent="🖼 "+f.name;const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","移除");x.onclick=()=>{files.splice(i,1);drawFiles()};s.appendChild(x);$("fl").appendChild(s)})}
+async function add(list){for(const f of list){if(f.type.startsWith("image/"))files.push(f);else{const t=await f.text();$("a").value+=($("a").value?"\n":"")+t;$("a").oninput()}}drawFiles()}
+$("f").onchange=e=>{add(e.target.files);e.target.value=""};
+const dz=$("dz");
+["dragover","dragenter"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("on")}));
+["dragleave","drop"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove("on")}));
+dz.addEventListener("drop",e=>add(e.dataTransfer.files));
+
+function clearAll(){$("q").value="";$("a").value="";files=[];drawFiles();$("a").oninput();$("st").textContent=""}
+$("clr").onclick=clearAll;
+$("nw").onclick=()=>{clearAll();$("res").hidden=true;window.scrollTo({top:0})};
+$("demo").onclick=()=>{
+  cur=D[0][1][3];g=0;$("s").value="";draw();
+  $("q").value="根據赫曼的旅遊動機模式，指出並解釋兩個香港能吸引旅客到訪地質公園的原因，各配以一個例子。";
+  $("a").value="第一個動機是好奇心，即是旅客到訪地質公園能夠滿足其好奇心。例子是旅客前往西貢火山岩柱，欣賞風景。\n第二個動機是保健旅遊，旅客到地質公園行山可以放鬆身心。例子是旅客在萬宜水庫東壩散步。";
+  $("a").oninput()};
+
+const SYS=`你是一位資深的香港中學文憑試（HKDSE）旅遊與款待科科主任及評卷員。閱讀學生課業（文字或手寫圖片），按下列「七大常犯錯誤」與【課題知識庫】撰寫診斷報告。
+絕對禁令：不可給任何分數、等級或百分比；只指出問題並教授改善方法。語言用道地香港繁體中文及HKDSE標準術語；語氣如嚴謹而具啟發性的導師，先肯定再指出漏洞。示範改寫必須保留學生原本論點方向。若為手寫圖片，先準確謄錄，模糊字加[字跡略模糊]，不可編造學生未寫的論點。
+七大常犯錯誤：1欠記性（概念混淆、用詞錯誤）2欠準確（定義不清、循環論證、錯置理論特徵）3欠具體（例子空泛，欠個案細節）4欠可行（建議脫離現實或權責不符）5欠成效（欠因果推論與預期效果）6欠針對（萬用建議，未扣緊對象）7欠多元（不同論點重複同一類例子）。只標示學生真正觸犯者，找出最致命的1至3項，避免資訊過載。
+輸出格式（嚴格五部分，用 ### 作標題，**粗體**標示關鍵）：
+### 1. 課業內容摘要與審題核對
+### 2. 答題亮點（1至3點）
+### 3. 常犯錯誤深度診斷（每點：【錯誤標籤】、學生原句引述、問題剖析）
+### 4. 答題升級策略（2至3條可執行心法，可附填空句式）
+### 5. 參考改寫示範（挑1至2段：修改前／修改後（新增或修正處用**粗體**）／改寫亮點說明一句）`;
+
+function show(t){
+  let h="",ul=false;
+  for(let l of esc(t).split("\n")){
+    l=l.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/【([^】]+)】/g,'<span class="tag">$1</span>');
+    if(/^###\s/.test(l)){if(ul){h+="</ul>";ul=false}h+="<h3>"+l.replace(/^###\s+/,"")+"</h3>"}
+    else if(/^\s*[-•*]\s/.test(l)){if(!ul){h+="<ul>";ul=true}h+="<li>"+l.replace(/^\s*[-•*]\s+/,"")+"</li>"}
+    else{if(ul){h+="</ul>";ul=false}if(l.trim())h+="<p>"+l+"</p>"}
+  }
+  $("out").innerHTML=h+(ul?"</ul>":"");
+}
+function fileToInlineData(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const res=String(reader.result||"");
+      const idx=res.indexOf(",");
+      const data=idx>=0?res.slice(idx+1):res;
+      resolve({inline_data:{mime_type:file.type||"image/jpeg",data}});
+    };
+    reader.onerror=()=>reject(new Error("讀取圖片失敗："+file.name));
+    reader.readAsDataURL(file);
+  });
+}
+async function parseGeminiError(res){
+  let msg="";
+  try{
+    const txt=await res.text();
+    try{
+      const j=JSON.parse(txt);
+      msg=(j.error&&j.error.message)||j.message||txt;
+    }catch(_){msg=txt}
+  }catch(_){}
+  if(res.status===400&&/API[_ ]?key/i.test(msg))return "API Key 無效，請檢查是否輸入正確";
+  if(res.status===401||res.status===403)return "API Key 無效或權限不足（HTTP "+res.status+"）"+(msg?"："+msg:"");
+  if(res.status===404)return "找不到所選模型，請改選其他模型（HTTP 404）";
+  if(res.status===429)return "API 請求頻率過高或額度已用盡，請稍後再試（HTTP 429）";
+  if(res.status>=500)return "Google Gemini 伺服器暫時繁忙，請稍後再試（HTTP "+res.status+"）";
+  return msg||("請求失敗（HTTP "+res.status+"）");
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchWithRetry(url,init,maxRetries=3){
+  const delays=[3000,6000,9000];
+  let res;
+  for(let attempt=0;attempt<=maxRetries;attempt++){
+    res=await fetch(url,init);
+    if(res.status!==503&&res.status!==429)return res;
+    if(attempt===maxRetries)return res;
+    try{if(res.body)await res.body.cancel()}catch(_){}
+    const next=attempt+1;
+    $("st").innerHTML='<span class="dot"></span>伺服器繁忙，正在自動重試（第 '+next+'/'+maxRetries+' 次）……';
+    await sleep(delays[attempt]||9000);
+  }
+  return res;
+}
+$("go").onclick=async()=>{
+  const apiKey=$("apiKey").value.trim();
+  if(!apiKey){$("st").innerHTML='<span class="err">請先在上方輸入 Google Gemini API Key</span>';$("apiKey").focus();return}
+  const a=$("a").value.trim();
+  if(!a&&!files.length){$("st").innerHTML='<span class="err">請先輸入答案或上載相片</span>';return}
+  const model=ALLOWED_MODELS.has($("model").value)?$("model").value:DEFAULT_MODEL;
+  const userPrompt="【課題】"+cur[0]+"\n【課題知識庫】"+cur[1]+"\n【題目】"+($("q").value.trim()||"（未提供，請由答案推斷並提醒教師補充）")+"\n【學生答案】"+(a||"（見附圖，請先謄錄）");
+  $("go").disabled=true;
+  $("st").innerHTML='<span class="dot"></span>正在傳送至 Gemini（'+esc(model)+'）……';
+  $("res").hidden=false;
+  $("out").innerHTML='<p class="note">正在等待 Gemini 回應……</p>';
+  $("res").scrollIntoView({behavior:"smooth"});
+  last="";
+  try{
+    const parts=[{text:userPrompt}];
+    if(files.length){
+      $("st").innerHTML='<span class="dot"></span>正在處理 '+files.length+' 張相片並傳送至 Gemini……';
+      const imgParts=await Promise.all(files.map(fileToInlineData));
+      parts.push(...imgParts);
+    }
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`;
+    const res=await fetchWithRetry(url,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "x-goog-api-key":apiKey.trim()
+      },
+      body:JSON.stringify({
+        system_instruction:{parts:[{text:SYS}]},
+        contents:[{role:"user",parts}]
+      })
+    },3);
+    if(!res.ok)throw new Error(await parseGeminiError(res));
+    if(!res.body)throw new Error("瀏覽器不支援串流讀取回應");
+    $("st").innerHTML='<span class="dot"></span>診斷生成中……';
+    const reader=res.body.getReader();
+    const decoder=new TextDecoder("utf-8");
+    let buf="",blockReason="",finishReason="";
+    const handleLine=line=>{
+      const s=line.trim();
+      if(!s.startsWith("data:"))return;
+      const payload=s.slice(5).trim();
+      if(!payload||payload==="[DONE]")return;
+      let data;
+      try{data=JSON.parse(payload)}catch(_){return}
+      if(data.error&&data.error.message)throw new Error(data.error.message);
+      if(data.promptFeedback&&data.promptFeedback.blockReason)blockReason=data.promptFeedback.blockReason;
+      const cand=data.candidates&&data.candidates[0];
+      if(cand){
+        if(cand.finishReason)finishReason=cand.finishReason;
+        const cParts=cand.content&&cand.content.parts;
+        if(Array.isArray(cParts)){
+          let chunk="";
+          for(const p of cParts){
+            if(p&&!p.thought&&typeof p.text==="string")chunk+=p.text;
+          }
+          if(chunk){
+            last+=chunk;
+            show(last);
+          }
+        }
+      }
+    };
+    while(true){
+      const {value,done}=await reader.read();
+      if(done)break;
+      buf+=decoder.decode(value,{stream:true});
+      const lines=buf.split(/\r?\n/);
+      buf=lines.pop()||"";
+      for(const line of lines)handleLine(line);
+    }
+    buf+=decoder.decode();
+    if(buf.trim()){
+      for(const line of buf.split(/\r?\n/))handleLine(line);
+    }
+    if(!last.trim()){
+      if(blockReason)throw new Error("內容被安全過濾器攔截（"+blockReason+"）");
+      throw new Error("未收到任何診斷內容，請稍後再試");
+    }
+    show(last);
+    $("st").textContent=(finishReason&&finishReason!=="STOP")?"診斷完成（狀態："+finishReason+"）":"診斷完成";
+  }catch(e){
+    const raw=e&&e.message?e.message:"請稍後再試";
+    const msg=/Failed to fetch|NetworkError|Load failed/i.test(raw)?"網絡連線失敗，請檢查網絡或防火牆設定":raw;
+    $("st").innerHTML='<span class="err">診斷未能完成：'+esc(msg)+'</span>';
+    if(!last.trim())$("out").innerHTML='<p class="err">無法產生診斷報告：'+esc(msg)+'</p>';
+  }finally{
+    $("go").disabled=false;
+  }
+};
+function mkPrompt(){const a=$("a").value.trim();return SYS+"\n\n【課題】"+cur[0]+"\n【課題知識庫】"+cur[1]+"\n【題目】"+($("q").value.trim()||"（未提供，請由答案推斷並提醒教師補充）")+"\n【學生答案】"+(a||"（見我另外上載的手寫相片，請先謄錄）")}
+async function cpy(){const p=$("pt");p.select();try{await navigator.clipboard.writeText(p.value);$("st").textContent="已複製提示詞，請貼到 AI 工具"}catch(e){$("st").textContent="請在下方框內手動全選複製"}}
+$("pr").onclick=()=>{if(!$("a").value.trim()&&!files.length){$("st").innerHTML='<span class="err">請先輸入答案或上載相片</span>';return}$("pt").value=mkPrompt();$("pc").hidden=false;$("pc").scrollIntoView({behavior:"smooth"});cpy()};
+$("pc2").onclick=cpy;
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(last||$("out").innerText);$("cp").textContent="已複製 ✓"}catch(e){$("cp").textContent="請手動選取複製"}setTimeout(()=>$("cp").textContent="複製報告",2000)};
+</script>
+</body>
+</html>
